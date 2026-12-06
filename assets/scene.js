@@ -73,6 +73,7 @@
     const probeLayers=new Map();
     let gpuStudio,useGpu=false,moving=false,viewerFloor=null;
     let viewFrame=null,measureFrame=null,pondKind=null,layoutLines=false,bankLines=false,modelPhase=1;
+    let bedCut=true;
     let bagRelease=0,weighSample=null,seineDetail=null,augerCut=true;
     const seineMap=document.getElementById('seine-map');
     let sampleRow=2,studioProbe=null,pitch=0,probeWaterline=0,tracePart=null,isolatedPart=-1,valveOpening=0,drainOpening=0,showScreenInterior=false;
@@ -81,7 +82,7 @@
         const data=piece??window.AoLabModels[id];probeLayers.set(id,data.createLayer?data.createLayer():window.createObjectLayer(data));
       }
       const layer=probeLayers.get(id);
-      layer.draw({context:c,project,pelletTrack,fishKind,haul,seineDetail,augerCut,weigh:id==='can-mau'?weighSample:null,drawOtherFish:(point,mm)=>at(point,40*mm,()=>fish(0,-.24,0,1,0)),release:id==='tui'?bagRelease:0,fabricOnly,frame:['lot','bat','neo'].includes(id)&&!fabricOnly?viewFrame:measureFrame,pond:pondKind,annotations:id==='bo'?bankLines:id==='coc'?layoutLines:studioProbe==='dat'&&Boolean(measureFrame),lcdRow:id==='may-do'?sampleRow:2,studio:Boolean(studioProbe),phase,cutaway:id==='luoi-loc'&&!studioProbe&&showScreenInterior,valveOpening:id==='xa'&&!studioProbe?drainOpening:valveOpening,tracePart,isolatedPart,angle,pitch,waterline:probeWaterline,scale:unit*scale,w,h,moving});
+      layer.draw({context:c,project,bedCut,pelletTrack,fishKind,haul,seineDetail,augerCut,weigh:id==='can-mau'?weighSample:null,drawOtherFish:(point,mm)=>at(point,40*mm,()=>fish(0,-.24,0,1,0)),release:id==='tui'?bagRelease:0,fabricOnly,frame:['lot','bat','neo'].includes(id)&&!fabricOnly?viewFrame:measureFrame,pond:pondKind,annotations:id==='bo'?bankLines:id==='coc'?layoutLines:studioProbe==='dat'&&Boolean(measureFrame),lcdRow:id==='may-do'?sampleRow:2,studio:Boolean(studioProbe),phase,cutaway:id==='luoi-loc'&&!studioProbe&&showScreenInterior,valveOpening:id==='xa'&&!studioProbe?drainOpening:valveOpening,tracePart,isolatedPart,angle,pitch,waterline:probeWaterline,scale:unit*scale,w,h,moving});
       if(tracing){tracing.mask=layer.pick;delete tracing.top;}
     }
     function selectable(id,point,zoom,paint) {
@@ -195,12 +196,11 @@
       if(window.AoLabModels?.[id]){drawProbe(id,studioProbe?p:id==='tui'?t/7:1);return;}
       const pulse=.5+.5*sin(t*3);
       switch(id){
-        case 'day-dam':case 'nen-be':{
-          const civil=id==='nen-be';
+        case 'nen-be':{
           box(0,0,0,2.4,.19,1.6,'#9e835e');
-          box(0,.19,0,2.28,.14,1.50,civil?'#b2ad9a':'#a58660');
-          box(0,.33,0,2.20,civil?.10+.21*p:.40-.19*p,1.45,civil?'#a6b2a8':'#b99d75');
-          if(civil)tube(.45,.43+.21*p,.25,.13,.025,'#536e65');
+          box(0,.19,0,2.28,.14,1.50,'#b2ad9a');
+          box(0,.33,0,2.20,.10+.21*p,1.45,'#a6b2a8');
+          tube(.45,.43+.21*p,.25,.13,.025,'#536e65');
           break;}
         case 'thanh-be':case 'kin-nuoc':{
           box(0,0,0,2.25,.15,1.52,'#93a198');
@@ -240,6 +240,7 @@
       }
     }
     function draw(opts,t) {
+      bedCut=opts.bedCut??true;
       augerCut=opts.augerCut??true;viewFrame=opts.frame;bankLines=Boolean(opts.bankLines);modelPhase=opts.p??opts.phase??1;
       layoutLines=Boolean(opts.layoutLines);pondKind=opts.pond;
       measureFrame=opts.siteLines||layoutLines||bankLines?opts.frame:null;
@@ -322,6 +323,9 @@
       const stage2=done(2);
       if(!tank&&s===2&&k===0){
         selectable('bo',[0,site.datum-site.depth*site.unitsPerMetre*phase,0],2,()=>drawProbe('bo',phase));
+      }else if(earth&&done(2,1)){
+        const active=s===2&&k===1;
+        selectable('day-dam',[0,bed[0][1],0],1.8,()=>drawProbe('day-dam',active?phase:1));
       }else if(!tank&&!earth&&s===2&&k===1){
         selectable('lot',[0,bed[0][1],0],2,()=>drawProbe('lot',phase));
       }else if(!tank&&!earth&&s===2&&k===2){
@@ -861,7 +865,7 @@
       if(s===1&&k===0&&measureFrame){
         probeLayers.get('dat').dimensions(v=>project(window.AoLabModels.dat.world(v,false)),angle,measureFrame,w,h,0);
       }
-      if(opts.focus && !opts.hideLabel && (!(opts.growthView||opts.harvestBatch)||opts.inspectPoint) && (!['bo','coc','lot','bat','neo'].includes(opts.focus)||opts.inspectPoint)) {
+      if(opts.focus && !opts.hideLabel && (!(opts.growthView||opts.harvestBatch)||opts.inspectPoint) && (!['bo','coc','lot','bat','neo','day-dam'].includes(opts.focus)||opts.inspectPoint)) {
         const locations={'nen-be':[0,0,0],'thanh-be':[1.6,lip,2.42],'kin-nuoc':[0,-.42,1.2],'day-dam':[.15,-.64,.56],'cong-bo':[3.78,.24,1.65],dat:[0,.08,0],coc:[3.9,.45,2.42],bo:[.4,-.46,.90],lot:[.4,-.39,.95],bat:[.4,-.38,1.12],neo:[1.87,.08,2.42],ca:[.25,water+.14,.2],'luoi-keo':[-.15,.13,.1]};
         const feature=features.find(f=>f[0]===opts.focus);
         const hit=hits.find(item=>item.id===opts.focus);
@@ -905,6 +909,7 @@
         const model=window.AoLabModels[studioProbe];
         if(studioProbe==='luoi-keo')return model.partTarget(part.id,modelPhase,part);
         if(['lot','bat','neo'].includes(studioProbe))return model.partTarget(part.id,true,modelPhase,part.anchor);
+        if(studioProbe==='day-dam')return model.partTarget(part.id,true,part.anchor);
         if(studioProbe==='bo')return model.partTarget(part.id,true,modelPhase,part.side);
         return model.partTarget(part.id);
       }
@@ -918,6 +923,7 @@
               const part=h.mask(x,y,tolerance);
               if(part&&h.id==='can-mau')return {...h,part:part.id};
               if(part&&['lot','bat','neo'].includes(h.id))return {...h,...window.AoLabModels[h.id].partTarget(part.id,false,modelPhase,part.anchor),id:h.id};
+              if(part&&h.id==='day-dam')return {...h,point:window.AoLabModels['day-dam'].partTarget(part.id,false,part.anchor).point};
               if(part&&h.id==='bo')return {...h,point:window.AoLabModels.bo.partTarget(part.id,false,modelPhase,part.side).point};
               if(part&&h.id==='coc')return {...h,point:window.AoLabModels.coc.partTarget(part.id,pondKind,false).point};
               if(part)return h;

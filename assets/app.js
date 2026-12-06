@@ -270,6 +270,23 @@
     elapsed=v*cloth.runMs;showCloth(v);
     get('stage-steps').style.setProperty('--step-fill',100*elapsed/duration()+'%');dirty=true;
   }
+  const bedModel=window.AoLabModels?.['day-dam'],bedPanel=get('bed-panel'),bedSlider=get('bed-phase'),bedCut=get('bed-cut');
+  const bedDemo=page==='object'&&body.dataset.object==='day-dam';
+  const bedActive=()=>page==='stage'&&steps[selected]?.dataset.id==='day-dam';
+  function showBed(v){
+    const status=bedModel.state(v).action;
+    get('bed-action').value=status;
+    if(bedSlider){bedSlider.value=Math.round(v*1000);bedSlider.setAttribute('aria-valuetext',status);}
+    return status;
+  }
+  if(bedCut)bedCut.onchange=()=>{if(inspected)overview(false);dirty=true;};
+  if(bedSlider)bedSlider.oninput=()=>{
+    if(!bedActive())return;
+    if(inspected)overview(false);
+    stopStage();resumeAfterInspect=false;resumeAfterPractice=false;
+    const v=bedSlider.valueAsNumber/1000;elapsed=v*bedModel.runMs;showBed(v);
+    get('stage-steps').style.setProperty('--step-fill',100*elapsed/duration()+'%');dirty=true;
+  };
   const bankDemo=page==='object'&&body.dataset.object==='bo';
   const bankActive=()=>page==='stage'&&steps[selected]?.dataset.id==='bo';
   const banks=window.AoLabModels?.bo,bankPanel=get('bank-dimensions'),bankSlider=get('bank-phase');
@@ -652,6 +669,12 @@
       if(sample.tray&&!sample.tared){seekWeight(4100);return;}
     }
     if(probeModel){
+      if(bedDemo){
+        if(!hit.anchor){
+          bedCut.checked=true;
+          setPhase({base:.10,first:.55,second:1,toe:1}[hit.id]);
+        }
+      }
       if(pelletDemo||turntableDemo||scoopDemo)hit=probeModel.partTarget(hit.id,objectPhase);
       if(augerDemo&&hit.id==='wire')augerCut.checked=true;
       if(probeModel.capId){
@@ -951,7 +974,7 @@
   window.addEventListener('pagehide',()=>{if(feedRun){cancelFeed();feedingMessage='';updateLab();if(get('feed-log'))get('feed-log').textContent='Đã dừng lịch trước khi ghi ngày nuôi.';}stopStage();});
   const course=window.pondCourse;
   const stepDuration=3600;
-  const duration=()=>harvestActive()?harvestReading().runMs:batchActive()?(currentBatch().count?window.AoLabModels.sot.runMs+1300:stepDuration):growthActive()?growthMs+1700:pelletActive()?pelletCycle:augerActive()?window.AoLabModels.vit.runMs:hopperActive()?hopperCycle+1000:seineActive()?seine.runMs+2200:weighActive()?weighModel.runTime(weighTarget)+2600:releaseActive()?warmMs+swimMs+1600:anchorActive()?anchor.runMs+2200:filmActive()?film.runMs+2200:clothActive()?cloth.runMs+2400:bankActive()?banks.runMs+2400:stakingActive()?staking.runMs+2400:surveyActive()?9200:bagActive()?bagRunMs+1100:sampleActive()?14000:staffActive()?staffSeconds*1000+900:sieveActive()?10500:drainActive()?9000:inletActive()?11000:stage===6&&selected===2?14000:stepDuration;
+  const duration=()=>harvestActive()?harvestReading().runMs:batchActive()?(currentBatch().count?window.AoLabModels.sot.runMs+1300:stepDuration):growthActive()?growthMs+1700:pelletActive()?pelletCycle:augerActive()?window.AoLabModels.vit.runMs:hopperActive()?hopperCycle+1000:seineActive()?seine.runMs+2200:weighActive()?weighModel.runTime(weighTarget)+2600:releaseActive()?warmMs+swimMs+1600:anchorActive()?anchor.runMs+2200:filmActive()?film.runMs+2200:clothActive()?cloth.runMs+2400:bedActive()?bedModel.runMs+1500:bankActive()?banks.runMs+2400:stakingActive()?staking.runMs+2400:surveyActive()?9200:bagActive()?bagRunMs+1100:sampleActive()?14000:staffActive()?staffSeconds*1000+900:sieveActive()?10500:drainActive()?9000:inletActive()?11000:stage===6&&selected===2?14000:stepDuration;
   const finishedChapters=new Set();
   let elapsed=0, sceneTime=0, ended=false, resumeAfterPractice=false;
   function syncPlay(){
@@ -968,6 +991,7 @@
     if(!steps.length)return;
     if(measurePanel)measurePanel.hidden=!surveyActive();
     if(layoutPanel)layoutPanel.hidden=!stakingActive();
+    if(bedPanel){bedPanel.hidden=!bedActive();if(bedActive())showBed(Math.min(1,elapsed/bedModel.runMs));}
     if(bankPanel)bankPanel.hidden=!bankActive();
     if(clothPanel)clothPanel.hidden=!clothActive();
     if(filmPanel)filmPanel.hidden=!filmActive();
@@ -1026,7 +1050,7 @@
     if(inspected)overview(false);
     const fromInlet=inletActive();
     selected=Math.min(steps.length-1,Math.max(0,n));
-    elapsed=playing||stakingActive()||bankActive()||clothActive()||filmActive()||anchorActive()?0:1500;ended=false;
+    elapsed=playing||stakingActive()||bankActive()||bedActive()||clothActive()||filmActive()||anchorActive()?0:1500;ended=false;
     if(stakingActive())updateLayoutPhase(0);
     if(bankActive())showBank(0);
     sieveManual=null;
@@ -1041,6 +1065,7 @@
     else if(hopperActive()){elapsed=0;hopperFramed=true;camera?.focus(hopperView);}
     else if(anchorActive()){showAnchor(0);clothFramed=true;camera?.focus(clothView);}
     else if(filmActive()){showFilm(0);clothFramed=true;camera?.focus(clothView);}
+    else if(bedActive()){clothFramed=true;camera?.focus(clothView);}
     else if(clothActive()){showCloth(0);clothFramed=true;camera?.focus(clothView);}
     else if(sieveActive()){sieveTime=0;focusSieve();}
     else if(staffActive()){
@@ -1249,6 +1274,7 @@
       if(anchorDemo)reading=showAnchor(v);
       if(filmDemo)reading=showFilm(v);
       if(clothDemo)reading=showCloth(v);
+      if(bedDemo)reading=showBed(v);
       if(bankDemo){reading=fixed(banks.section(v).depth,2)+' m';showBank(v);}
       if(stakingDemo)reading=staking.status(v);
       if(groundDemo)reading=fixed(window.PondSite.depth*v,2)+' m';
@@ -1286,7 +1312,7 @@
   get('obj-play')?.addEventListener('click',()=>{
     if(probeModel?.markTarget&&!objectRunning&&inspected?.cm==null)inspect(probeModel.markTarget(phaseInput.valueAsNumber));
     if(socketDemo&&!objectRunning&&inspected?.id!=='socket')inspect(probeModel.partTarget('socket'));
-    if((scoopDemo||turntableDemo||pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&!objectRunning&&inspected)overview(false);
+    if((scoopDemo||turntableDemo||pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bedDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&!objectRunning&&inspected)overview(false);
     if(!objectRunning&&objectPhase>=.99)setPhase(0);
     setObjectPlay(!objectRunning);phaseTime=performance.now()-objectPhase*objectRunMs;dirty=true;
   });
@@ -1294,10 +1320,10 @@
     const value=(phaseInput.valueAsNumber-phaseMin)/(phaseMax-phaseMin);
     if(probeModel?.markTarget&&inspected?.cm==null)inspect(probeModel.markTarget(phaseInput.valueAsNumber));
     if(socketDemo&&inspected?.id!=='socket')inspect(probeModel.partTarget('socket'));
-    if((scoopDemo||turntableDemo||pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&inspected)overview(false);
+    if((scoopDemo||turntableDemo||pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bedDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&inspected)overview(false);
     setObjectPlay(false);setPhase(value);
   });
-  if(weighDemo||anchorDemo||filmDemo||clothDemo||bankDemo||temperatureDemo||oxygenDemo||levelDemo||stationDemo||explodedDemo||bagDemo||probeModel?.markTarget)setPhase(initialPhase);
+  if(weighDemo||anchorDemo||filmDemo||clothDemo||bedDemo||bankDemo||temperatureDemo||oxygenDemo||levelDemo||stationDemo||explodedDemo||bagDemo||probeModel?.markTarget)setPhase(initialPhase);
   function seekBag(minute){
     if(bagDemo){setObjectPlay(false);setPhase(minute/bagMinutes);return;}
     if(!bagActive())return;
@@ -1339,7 +1365,7 @@
         pivot[1]+=current.point[1]-inspected.point[1];
       }
       const isolatedPart=explodedDemo&&probeModel.serviceParts.includes(inspected?.id)?probeModel.parts.findIndex(part=>part.id===inspected.id):-1;
-      return {augerCut:augerCut?.checked,seineDetail:seineDemo?inspected:null,bankLines:bankDemo&&get('bank-lines').checked,layoutLines:stakingDemo&&get('layout-lines').checked,siteLines:groundDemo&&get('site-lines').checked,object:body.dataset.object,frame:framing,...view,pivot,valveOpening:gateControl?gateLift():valveControl?valveControl.valueAsNumber/90:1,p:objectPhase,tracePart:tracingWire?inspected?.id:null,isolatedPart,fish,pond};
+      return {bedCut:bedCut?.checked,augerCut:augerCut?.checked,seineDetail:seineDemo?inspected:null,bankLines:bankDemo&&get('bank-lines').checked,layoutLines:stakingDemo&&get('layout-lines').checked,siteLines:groundDemo&&get('site-lines').checked,object:body.dataset.object,frame:framing,...view,pivot,valveOpening:gateControl?gateLift():valveControl?valveControl.valueAsNumber/90:1,p:objectPhase,tracePart:tracingWire?inspected?.id:null,isolatedPart,fish,pond};
     }
     const focus=inspected?.id||(augerActive()?'may-cho-an':step?.dataset.id);
     const previewFeed=stage===7&&selected===2&&!feedRun;
@@ -1351,14 +1377,14 @@
         previewFeed?mealProgress*feedGrams[state.program[0].level-1]:servedGrams;
       hopperTrial=hopperActive()?hopperLoading():{fill:Math.max(0,1-dispensed/(7*demoGramsPerLitre))};
     }
-    return {scaleReading:harvestActive()?harvestReading():null,basketCut:get('basket-cut')?.checked,harvestBatch:course&&stage===8&&selected>0?currentBatch():null,fishGrams:fish==='tilapia'?valuesAtDay(tourDay()).mean:null,growthView:growthActive(),seineClose:Boolean(trackedFish),pelletTime:pelletActive()?pelletPhase():null,hopperTrial,harvestEquipment:stage!==8||get('seine-gear')?.checked,weigh:weighActive()?currentWeight():null,release:releaseActive()?releaseFraction():0,bankLines:bankActive()&&get('bank-lines').checked,layoutLines:stakingActive()&&get('layout-lines').checked,siteLines:surveyActive()&&get('site-lines').checked,sampleRow:sampleRow(),sampleFilled:sampleFilled(),sampleDip,sieveTime,sieveFlow:sieveActive()?Number(sieveRunning()):inletActive()?inletOpening:0,inletDepth:inletActive()?inletDepth:(stage===3?(selected<2?drainDepth:staffDepth):null),drainOpening,valveOpening:inletActive()?inletOpening:0,feedPhase,feedGrams:feedRun?.portion||feedGrams[state.program[0].level-1],stage,fish,pond,frame:framing,phase:course?Math.min(1,elapsed/(seineActive()?seine.runMs:anchorActive()?anchor.runMs:filmActive()?film.runMs:clothActive()?cloth.runMs:bankActive()?banks.runMs:stakingActive()?staking.runMs:1500)):1,step:overview?3:selected,...camera.view,state:{...state,air:overview||aeration().on,days:exampleGrowth&&stage>=7?tourDay():state.days},bubbleTime:reduced.matches?1.3:performance.now()/1000,focus,label:window.objectNotes?.[focus]?.[2]||step?.dataset.name,inspectId:inspected?.id,inspectPoint:inspected?.point};
+    return {scaleReading:harvestActive()?harvestReading():null,basketCut:get('basket-cut')?.checked,harvestBatch:course&&stage===8&&selected>0?currentBatch():null,fishGrams:fish==='tilapia'?valuesAtDay(tourDay()).mean:null,growthView:growthActive(),seineClose:Boolean(trackedFish),pelletTime:pelletActive()?pelletPhase():null,hopperTrial,harvestEquipment:stage!==8||get('seine-gear')?.checked,weigh:weighActive()?currentWeight():null,release:releaseActive()?releaseFraction():0,bankLines:bankActive()&&get('bank-lines').checked,layoutLines:stakingActive()&&get('layout-lines').checked,siteLines:surveyActive()&&get('site-lines').checked,sampleRow:sampleRow(),sampleFilled:sampleFilled(),sampleDip,sieveTime,sieveFlow:sieveActive()?Number(sieveRunning()):inletActive()?inletOpening:0,inletDepth:inletActive()?inletDepth:(stage===3?(selected<2?drainDepth:staffDepth):null),drainOpening,valveOpening:inletActive()?inletOpening:0,feedPhase,feedGrams:feedRun?.portion||feedGrams[state.program[0].level-1],stage,fish,pond,frame:framing,phase:course?Math.min(1,elapsed/(seineActive()?seine.runMs:anchorActive()?anchor.runMs:filmActive()?film.runMs:clothActive()?cloth.runMs:bedActive()?bedModel.runMs:bankActive()?banks.runMs:stakingActive()?staking.runMs:1500)):1,step:overview?3:selected,...camera.view,state:{...state,air:overview||aeration().on,days:exampleGrowth&&stage>=7?tourDay():state.days},bubbleTime:reduced.matches?1.3:performance.now()/1000,focus,label:window.objectNotes?.[focus]?.[2]||step?.dataset.name,inspectId:inspected?.id,inspectPoint:inspected?.point};
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   if(scene){
     const render=window.PondScene.mount(scene);
     scene.addEventListener('model-redraw',()=>{dirty=true;});
-    camera=window.createPondCamera(scene,render,{freeOrbit:Boolean(probeModel)&&!groundDemo&&!stakingDemo&&!bankDemo&&!clothDemo&&!filmDemo&&!anchorDemo,homeAngle:probeModel?.homeAngle,homePitch:probeModel?.homePitch,get maxZoom(){return probeModel?10:page==='object'?3:course&&(stage===4||batchActive()||harvestActive()||body.dataset.fish==='tilapia')?120:10;},select:inspect,locked:()=>Boolean(inspected),invalidate:()=>{dirty=true;}});
-    if(clothActive()||filmActive()||anchorActive())camera.focus(clothView);
+    camera=window.createPondCamera(scene,render,{freeOrbit:Boolean(probeModel)&&!groundDemo&&!stakingDemo&&!bankDemo&&!bedDemo&&!clothDemo&&!filmDemo&&!anchorDemo,homeAngle:probeModel?.homeAngle,homePitch:probeModel?.homePitch,get maxZoom(){return probeModel?10:page==='object'?3:course&&(stage===4||batchActive()||harvestActive()||body.dataset.fish==='tilapia')?120:10;},select:inspect,locked:()=>Boolean(inspected),invalidate:()=>{dirty=true;}});
+    if(bedActive()||clothActive()||filmActive()||anchorActive())camera.focus(clothView);
     if(sieveActive())focusSieve();
     if(staffActive())focusStaff();
     if(sampleActive())focusSample();
@@ -1447,6 +1473,7 @@
       if(anchorActive()&&playing&&visible)showAnchor(Math.min(1,elapsed/anchor.runMs));
       if(filmActive()&&playing&&visible)showFilm(Math.min(1,elapsed/film.runMs));
       if(clothActive()&&playing&&visible)showCloth(Math.min(1,elapsed/cloth.runMs));
+      if(bedActive()&&playing&&visible)showBed(Math.min(1,elapsed/bedModel.runMs));
       if(bankActive()&&playing&&visible)showBank(Math.min(1,elapsed/banks.runMs));
       if(stakingActive()&&playing&&visible)updateLayoutPhase(Math.min(1,elapsed/staking.runMs));
       if(pelletActive()&&playing&&visible)showPellets();

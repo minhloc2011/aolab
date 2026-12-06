@@ -14,7 +14,7 @@ ponds = {
 }
 extra_objects = [
  ('ca-giong','Cá rô phi giống','Cá giống dài 8 cm từ mõm đến chót đuôi.','Thân dẹt bên, vây lưng dài và đuôi có sọc đứng.','Cá rời túi qua miệng túi đã hạ xuống nước.','Đếm cá khi chót đuôi đã qua miệng túi.'),
- ('day-dam','Đáy đất đầm','Tạo lớp nền liền khối trong lòng ao đất.','Các lớp đất được làm phẳng, đầm và nối với chân mái.','Quan sát lớp đất thay đổi chiều dày khi được đầm.','Điểm chuyển từ mái xuống đáy cần liên tục để giữ nước.'),
+ ('day-dam','Đáy đất đầm','Tạo lớp nền liền khối trong lòng ao đất.','Các lớp đất được làm phẳng, đầm và nối với chân mái.','Xem mặt cắt nền và hai lớp đất đầm đến cao độ hoàn thiện.','Điểm chuyển từ mái xuống đáy cần liên tục để giữ nước.'),
  ('cong-bo','Cống xuyên bờ','Cho phép dẫn nước qua thân bờ theo tuyến xác định.','Ống xuyên bờ, vùng đất đầm bao quanh và cửa kiểm soát.','Theo dòng qua ống và quan sát tiếp giáp giữa ống và đất.','Vùng tiếp giáp là vị trí cần theo dõi khi thử giữ nước.'),
  ('nen-be','Bản đáy bể','Phân bố tải và tạo mặt đáy chứa nước.','Nền đỡ, lớp bản đáy và vị trí thu nước.','Quan sát từng lớp nền và bản đáy xuất hiện.','Miệng thu cần nằm tại vị trí nước có thể tập trung.'),
  ('thanh-be','Thành bể','Tạo biên đứng của bể nuôi.','Bốn mặt thành, góc nối và mép bể.','Dựng dần thành quanh bản đáy để tạo thể tích chứa.','Quan sát vị trí thành tiếp giáp với bản đáy.'),
@@ -25,7 +25,7 @@ construction = {
     'lot-bat': common_stages[1],
     'ao-dat': ('Đào và đầm ao đất','xay-ao-dat','Xây ao','Tạo lòng ao giữ nước bằng nền và bờ đất đầm.','Mặt bằng đã định vị.','Đáy, mái và cống xuyên bờ hoàn chỉnh.',[
             ('bo','Tạo bờ và mái','Hạ đáy và tạo mái nghiêng quanh ao.'),
-            ('day-dam','Đầm nền đáy','Quan sát nền đất giữ nước từ đáy tới chân mái.'),
+            ('day-dam','Đầm nền đáy','Hạ nền để chừa chỗ đắp, rải rồi đầm từng lớp theo dải. Theo dõi mặt đất lún sau trống đầm và mép đáy nối liền với chân mái.'),
             ('cong-bo','Hoàn thiện cống bờ','Đặt đường cống và đầm kín vùng tiếp giáp với thân bờ.')]),
     'be-xay': ('Xây đáy và thành bể','xay-be','Xây bể','Từ nền đất tạo một bể có bản đáy và thành đứng.','Mặt bằng đã định vị.','Bể xây hoàn chỉnh và sẵn sàng kiểm tra nước.',[
             ('nen-be','Tạo bản đáy','Bản đáy hình thành trên nền đã chuẩn bị, chừa vị trí thu nước.'),

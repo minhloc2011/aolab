@@ -633,3 +633,14 @@ equipment['vot'] = {
              ('PASES Aqua','Úc · mã 36299','https://www.pasesaqua.com.au/shop/fish-nets/oase-fish-net-large-36299/'),
              ('Japan Koi Shop','Đức · Artikel-Nr. 36299','https://www.japankoi-shop.de/sale/teichtechnik/292/oase-fischkescher-gross-rund-38-cm')]
 }
+
+equipment['day-dam'] = {
+    'model':'Mặt cắt ao đất','sku':'Đáy 13 × 6,1 m',
+    'overview_label':'Toàn bộ đáy ao','purpose':'Xem đất đắp theo từng lượt trên nền đã đào và tiếp giáp với cả bốn mái ao.',
+    'overview':'Xoay mặt cắt và bấm một lớp đất để xem gần. Bỏ chọn mặt cắt để quan sát các đường đầm trên toàn đáy.',
+    'demo_label':'Rải và đầm nền','demo_value':100,'reading':'Hai lớp đã nối kín chân mái',
+    'parts':[('base','Nền đất tự nhiên','Đáy hoàn thiện ở cao độ −1,70 m. Trong mô hình, nền được hạ thêm 30 cm để dành chỗ cho hai lớp đất đắp.'),
+             ('first','Lớp đất đầm thứ nhất','Đất rải theo dải trên nền ở −2,00 m. Sau khi đầm, mặt lớp thứ nhất ở −1,85 m.'),
+             ('second','Lớp đất đầm thứ hai','Đầm lần lượt các dải của lớp trên. Khi hoàn tất, đáy có kích thước 13 × 6,1 m tại cao độ −1,70 m.'),
+             ('toe','Đường tiếp giáp chân mái','Mép lớp đất mở rộng theo mặt nghiêng khi cao độ tăng. Bốn cạnh của đáy hoàn thiện nối sát với bốn mái ao.')]
+}

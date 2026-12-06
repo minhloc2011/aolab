@@ -6,8 +6,8 @@ from equipment import equipment
 from catalog import species, ponds, groups, make_track
 
 project = Path(__file__).resolve().parents[1]
-def model_assets(base, include_underlay=True):
-    return ''.join(f'<script defer src="{base}assets/models/{name}.js"></script>' for name in ('geometry','pond-site','setting-out','pond-banks','pond-underlay','pond-membrane','anchor-trench','sen0708','env50tmp','sen0680','sen0627','revpi-connect4','hiblow-hp80','koi-hopper','koi-pro','til-300','fish-mate-p7000','fip-vkdiv','valterra-6201','aquaforte-sk306','seco-stream-gauge','hanna-hi98129','tilapia-fingerling','nile-tilapia','happet-c023','ohaus-valor','koi-seine','duy-tan-1398','oase-36299','ohaus-defender','view') if name not in ('pond-underlay','pond-membrane','anchor-trench') or include_underlay)
+def model_assets(base, include_underlay=True, include_bed=True):
+    return ''.join(f'<script defer src="{base}assets/models/{name}.js"></script>' for name in ('geometry','pond-site','setting-out','pond-banks','compacted-bed','pond-underlay','pond-membrane','anchor-trench','sen0708','env50tmp','sen0680','sen0627','revpi-connect4','hiblow-hp80','koi-hopper','koi-pro','til-300','fish-mate-p7000','fip-vkdiv','valterra-6201','aquaforte-sk306','seco-stream-gauge','hanna-hi98129','tilapia-fingerling','nile-tilapia','happet-c023','ohaus-valor','koi-seine','duy-tan-1398','oase-36299','ohaus-defender','view') if (name!='compacted-bed' or include_bed) and (name not in ('pond-underlay','pond-membrane','anchor-trench') or include_underlay))
 
 def bag_temperatures(stage=False):
     timeline = '<label for="bag-minute">Thời gian mô phỏng <output id="bag-clock" for="bag-minute">0 phút</output></label><input id="bag-minute" type="range" min="0" max="35" step="0.5" value="0">' if stage else ''
@@ -33,6 +33,14 @@ def layout_dimensions(stage=False):
       <div class="site-measures-head"><h2>Khung định vị</h2></div><p id="layout-plot"></p><dl>{cells}</dl>
       <p>Dây cam đánh dấu mép ao. Hai nét đứt nối các góc đối diện để kiểm tra khung.</p>
       <label><input id="layout-lines" type="checkbox" checked> Hiện ký hiệu và đường đo</label>{timeline}</section>'''
+
+def compacted_panel(stage=False):
+    control = '<label for="bed-phase">Diễn tiến đầm nền</label><input id="bed-phase" type="range" min="0" max="1000" value="0">' if stage else '<label><input id="bed-cut" type="checkbox" checked> Mặt cắt dọc qua đáy</label>'
+    return f'''<section id="bed-panel" class="site-measures" aria-label="Các lớp đáy ao" {'hidden' if stage else ''}>
+      <div class="site-measures-head"><h2>Đáy đất đầm</h2><span>13 × 6,1 m</span></div>
+      <p>Miệng ao 17 × 10,2 m · Đáy hoàn thiện −1,70 m</p>
+      <p>Hai lớp minh họa, mỗi lớp rải 20 cm rồi đầm còn 15 cm.</p>
+      <output id="bed-action"></output>{control}</section>'''
 
 def bank_dimensions(stage=False):
     fields = [('bed','Đáy hoàn thiện'),('depth','Độ sâu thiết kế'),('ends','Mái ở hai đầu'),('sides','Mái dọc hai bên')]
@@ -134,7 +142,7 @@ def generate(fish_id, pond_id):
             footer = ''
         needs_models = kind in ('home','stage','library') or (kind == 'object' and model_id(Path(path).stem,fish['model']) in equipment)
         need_underlay = pond_id=='lot-bat' and (kind in ('stage','library','home') or Path(path).stem in ('lot','bat','neo') or 'data-model="lot"' in body)
-        model_scripts = model_assets(sub+'../../',need_underlay) if needs_models else ''
+        model_scripts = model_assets(sub+'../../',need_underlay,pond_id=='ao-dat' and (kind in ('home','stage','library') or Path(path).stem=='day-dam')) if needs_models else ''
         full = f'''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#164f44"><title>{safe(title)} · AoLab</title><link rel="stylesheet" href="{sub}../../assets/site.css">{model_scripts}<script defer src="{sub}../../assets/scene.js"></script>{notes_script}<script defer src="{sub}../../assets/camera.js"></script><script defer src="{sub}../../assets/app.js"></script></head><body data-page="{kind}" data-root="{sub}" data-track="{track}" data-fish="{fish["model"]}" data-pond="{pond_id}" data-fcr="{fish["fcr"]}" data-defaults='{json.dumps({k:fish[k] for k in ["stock","seed","ration"]})}' {attrs}>{header}<main id="main" class="wrap">{body}</main>{footer}</body></html>'''
         dest=root/path
         dest.parent.mkdir(parents=True,exist_ok=True)
@@ -242,7 +250,7 @@ def generate(fish_id, pond_id):
         <div class="aeration-row"><strong>Valterra 6201</strong><button type="button" id="drain-toggle" aria-pressed="false">Mở cửa xả</button></div>
         <div class="aeration-row"><span>Mực nước thử</span><strong id="drain-level"></strong></div>
         <div class="aeration-row"><small id="drain-status"></small><button type="button" id="drain-reset">Nạp lại</button></div></section>
-        {site_dimensions(stage=True)}{layout_dimensions(stage=True)}{bank_dimensions(stage=True) if "bo" in lookup else ""}{underlay_panel(stage=True) if "lot" in lookup else ""}{membrane_panel(stage=True) if "bat" in lookup else ""}{anchor_panel(stage=True) if "neo" in lookup else ""}
+        {compacted_panel(stage=True) if "day-dam" in lookup else ""}{site_dimensions(stage=True)}{layout_dimensions(stage=True)}{bank_dimensions(stage=True) if "bo" in lookup else ""}{underlay_panel(stage=True) if "lot" in lookup else ""}{membrane_panel(stage=True) if "bat" in lookup else ""}{anchor_panel(stage=True) if "neo" in lookup else ""}
         {bag_temperatures(stage=True)}
         <section id="hopper-panel" class="site-measures" aria-label="Nạp cám vào phễu" hidden>
           <div class="site-measures-head"><h2>Nạp cám vào phễu</h2><span>06090185</span></div>
@@ -349,7 +357,7 @@ def generate(fish_id, pond_id):
             if visual=='ro-phi-truong-thanh':
                 dims='<dl class="viewer-specs"><div><dt>Dài từ mõm đến đuôi</dt><dd>30,0 cm</dd></div><div><dt>Cao thân, chưa tính vây</dt><dd>9,6 cm</dd></div><div><dt>Dày thân</dt><dd>5,4 cm</dd></div></dl>'
                 extras=panel('Kích thước và tỷ lệ','≡',dims+'<p>Chiều dài trong ao được ước tính theo W = 0,0265 × L<sup>2,8469</sup>, với W tính bằng gam và L tính bằng cm. Cá dài 30 cm tương ứng khoảng 425 g theo công thức. Hình dáng và màu vảy minh họa một cá thể.</p><div class="sheet-links"><a href="https://doi.org/10.1007/s10499-025-01839-7" target="_blank" rel="noopener noreferrer">Số đo cá rô phi nuôi · Aquaculture International ↗</a><a href="https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/en/en_niletilapia.htm" target="_blank" rel="noopener noreferrer">Đặc điểm loài · FAO ↗</a></div>','specs-panel')
-            elif oid in ('dat','coc','bo','lot','bat','neo','ca-giong'):
+            elif oid in ('dat','coc','bo','day-dam','lot','bat','neo','ca-giong'):
                 extras=''
             else:
                 specs=''.join(f'<div><dt>{safe(k)}</dt><dd>{safe(v)}</dd></div>' for k,v in product['specs'])
@@ -371,6 +379,7 @@ def generate(fish_id, pond_id):
         panels=panel('Cấu tạo và hoạt động','◎',anatomy,'anatomy-panel')+readings_panel+extras+panel('Trong quy trình','⇢',f'<p>{fish["name"]} · {pond["name"]}</p><div class="used-grid">{links}</div>','course-panel')
         if oid=='dat':panels=site_dimensions()+panels
         if oid=='coc':panels=layout_dimensions()+panels
+        if oid=='day-dam':panels=compacted_panel()+panels
         if oid=='bo':panels=bank_dimensions()+panels
         if oid=='lot':panels=underlay_panel()+panels
         if oid=='bat':panels=membrane_panel()+panels
