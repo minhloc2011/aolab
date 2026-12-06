@@ -7,7 +7,7 @@ from catalog import species, ponds, groups, make_track
 
 project = Path(__file__).resolve().parents[1]
 def model_assets(base, include_underlay=True):
-    return ''.join(f'<script defer src="{base}assets/models/{name}.js"></script>' for name in ('geometry','pond-site','setting-out','pond-banks','pond-underlay','pond-membrane','anchor-trench','sen0708','env50tmp','sen0680','sen0627','revpi-connect4','hiblow-hp80','koi-hopper','koi-pro','til-300','fish-mate-p7000','fip-vkdiv','valterra-6201','aquaforte-sk306','seco-stream-gauge','hanna-hi98129','tilapia-fingerling','nile-tilapia','happet-c023','ohaus-valor','koi-seine','view') if name not in ('pond-underlay','pond-membrane','anchor-trench') or include_underlay)
+    return ''.join(f'<script defer src="{base}assets/models/{name}.js"></script>' for name in ('geometry','pond-site','setting-out','pond-banks','pond-underlay','pond-membrane','anchor-trench','sen0708','env50tmp','sen0680','sen0627','revpi-connect4','hiblow-hp80','koi-hopper','koi-pro','til-300','fish-mate-p7000','fip-vkdiv','valterra-6201','aquaforte-sk306','seco-stream-gauge','hanna-hi98129','tilapia-fingerling','nile-tilapia','happet-c023','ohaus-valor','koi-seine','duy-tan-1398','oase-36299','ohaus-defender','view') if name not in ('pond-underlay','pond-membrane','anchor-trench') or include_underlay)
 
 def bag_temperatures(stage=False):
     timeline = '<label for="bag-minute">Thời gian mô phỏng <output id="bag-clock" for="bag-minute">0 phút</output></label><input id="bag-minute" type="range" min="0" max="35" step="0.5" value="0">' if stage else ''
@@ -161,7 +161,7 @@ def generate(fish_id, pond_id):
 
     def used(oid):
         return [(i,k) for i,s in enumerate(stages) for k,row in enumerate(s[6])
-                if row[0]==oid or (oid=='ca' and fish_id=='ro-phi' and row[0] in ('cam','luoi-keo'))]
+                if row[0]==oid or (oid=='vot' and row[0]=='sot') or (oid=='ca' and fish_id=='ro-phi' and row[0] in ('cam','luoi-keo'))]
 
     def category(i):
         return next(cat for cat, ids in groups.items() if objects[i][0] in ids.split())
@@ -188,7 +188,7 @@ def generate(fish_id, pond_id):
           6:slider('meals','Số bữa mỗi ngày',1,4)+'<div id="meal-editor"></div><p class="note">Cám viên nhỏ khoảng 3 mm · số gam tham khảo theo bảng SuperFish. Cân thử với cám thực tế.</p>'+slider('days','Ngày trong vụ',0,150)+
             '<p class="schedule" id="schedule"></p><button class="btn light" type="button" id="feed-demo">Chạy lịch một ngày</button><p class="note" id="feed-log" role="status"></p>'+
             stats([('feed','Cám đã cấp'),('average','Khối lượng bình quân'),('biomass','Sinh khối ước tính')])+f'<p class="note">Giả định đàn sống 100%. Cứ {str(fish["fcr"]).replace(".",",")} kg cám đã cấp tạo thêm 1 kg sinh khối. Ngày 0 là lúc thả giống. Kéo thanh ngày để chạy nhanh hoặc chạy lịch một ngày để xem từng bữa. Đổi lịch sẽ áp dụng cho các ngày tiếp theo.</p>',
-          7:slider('harvest','Tỷ lệ thu hoạch',0,100,5)+stats([('dayCount','Thời gian nuôi'),('feed','Cám đã cấp'),('average','Khối lượng bình quân'),('caught','Số cá thu'),('yield','Sản lượng mô phỏng'),('left','Cá còn trong ao')])+'<p class="note" id="harvest-note"></p>'
+          7:slider('harvest','Tỷ lệ thu hoạch',0,100,5)+stats([('dayCount','Thời gian nuôi'),('feed','Cám đã cấp'),('average','Khối lượng bình quân'),('caught','Số cá thu'),('yield','Sản lượng ước tính'),('left','Cá còn trong ao')])+'<p class="note" id="harvest-note"></p>'
         }[i]
         titles=['Quan sát mặt bằng','Khám phá mặt cắt','Thử cấp nước','Ghi đàn giống','Kiểm tra đường truyền','Bảng đo nước giả lập','Cài máy cho ăn','Sổ thu hoạch']
         return f'<section class="lab"><h2>{titles[i]}</h2>{body}</section>'
@@ -202,6 +202,7 @@ def generate(fish_id, pond_id):
         actions = ''.join(f'<li><button class="step" type="button" data-step="{k}" data-id="{oid}" data-name="{safe(lookup[oid][1])}" data-desc="{safe(desc)}"><span class="step-no">{k+1:02d}</span><span>{safe(title)}</span></button></li>'
                           for k,(oid,title,desc) in enumerate(steps))
         object_links = ''.join(f'<a href="../{obj_link(oid)}">{safe(lookup[oid][1])}</a>' for oid in dict.fromkeys(step[0] for step in steps))
+        if i==7: object_links+=f'<a href="../{obj_link("vot")}">{safe(lookup["vot"][1])}</a>'
         practice = f'''{lab(i)}<section class="handover"><h2>Đầu vào và kết quả</h2><dl><dt>Tiếp nhận</dt><dd>{start}</dd><dt>Chuyển tiếp</dt><dd>{end}</dd></dl></section>
             <section class="practice-objects"><h2>Đối tượng trong chặng</h2>{object_links}</section>'''
         course.append(dict(title=name, goal=goal, href='../'+stage_link(i), actions=actions, practice=practice,
@@ -255,6 +256,18 @@ def generate(fish_id, pond_id):
           <div class="site-measures-head"><h2>Đường đi của cám</h2><span>TIL 300 · Ø 3 mm</span></div>
           <label for="pellet-time"><span id="pellet-status"></span><output id="pellet-count"></output></label>
           <input id="pellet-time" type="range" min="0" max="1000" value="0"><p>Cảnh phóng lớn để quan sát lúc cá chạm viên.</p>{adult_link}</section>
+        <section id="batch-panel" class="site-measures" aria-label="Chia mẻ thu" hidden>
+          <div class="site-measures-head"><h2 id="batch-stage">Sọt ở mép lưới</h2><span>No.1398</span></div>
+          <label for="batch-number">Mẻ số <input id="batch-number" type="number" min="1" max="1" value="1"> <span id="batch-total"></span></label>
+          <dl><div><dt>Cá trong sọt</dt><dd id="batch-count"></dd></div><div><dt>Khối lượng cá ước tính</dt><dd id="batch-net"></dd></div></dl>
+          <label for="batch-time">Diễn tiến mẻ</label><input type="range" id="batch-time" min="0" max="1000" value="0">
+          <label><input id="basket-cut" type="checkbox" checked> Nhìn xuyên nửa trước của sọt</label><a href="../doi-tuong/vot.html">Xem gần vợt OASE 36299 →</a></section>
+        <section id="harvest-scale" class="site-measures" aria-label="Cân từng mẻ cá" hidden>
+          <div class="site-measures-head"><h2>Cân từng mẻ cá</h2><span>OHAUS · 150 kg × 20 g</span></div>
+          <label><strong id="hs-mode"></strong><output id="hs-reading"></output></label>
+          <dl><div><dt>Mẻ đã ghi</dt><dd id="hs-entries"></dd></div><div><dt>Tổng sản lượng đã cân</dt><dd id="hs-sum"></dd></div></dl>
+          <p id="hs-status"></p><div class="weigh-actions"><button type="button" id="hs-next">Trừ bì sọt</button><button type="button" id="hs-reset">Cân lại</button></div>
+          <details id="hs-log"><summary>Phiếu cân từng mẻ</summary><ol id="hs-rows"></ol></details></section>
         <section id="seine-panel" class="site-measures" aria-label="Đường kéo lưới" hidden>
           <div class="site-measures-head"><h2>Đường kéo lưới</h2><span>15 × 2 m</span></div>
           <canvas id="seine-map" width="480" height="190" role="img" aria-label="Nhìn từ trên xuống, đường phao và vị trí đàn cá"></canvas>

@@ -328,6 +328,91 @@
   const bagDemo=page==='object'&&body.dataset.object==='tui';
   const bagActive=()=>page==='stage'&&stage===4&&selected===0;
   const bagMinutes=35,bagRunMs=14000,pondTemperature=27;
+  const scoopDemo=body.dataset.object==='vot';
+  const turntableDemo=['sot','can-thu'].includes(body.dataset.object),batchActive=()=>page==='stage'&&stage===8&&selected===1;
+  const batchPanel=get('batch-panel'),batchTime=get('batch-time'),batchNumber=get('batch-number');
+  let selectedBatch=1,basketFramed=false,lastBatchCenter=null;
+  const harvestActive=()=>page==='stage'&&stage===8&&selected===2;
+  const harvestPanel=get('harvest-scale');
+  const harvestKg=g=>fixed(g/1000,2)+' kg';
+  let harvestStamp='';
+  function harvestReading(){
+    const {caught,mean}=valuesAtDay(tourDay());
+    return HarvestScale.reading(elapsed,caught,mean);
+  }
+  function focusScale(){
+    const centre=batchView(currentBatch());
+    camera?.focus({point:[centre[0],centre[1]-.015,centre[2]+.065],angle:.41,pitch:.55,zoom:16});
+  }
+  function showHarvest(){
+    const r=harvestReading(),stamp=[r.displayGrams,r.index,r.entries,r.lots,r.total,r.step,r.count,get('hs-log').open].join('/');
+    if(stamp===harvestStamp)return;
+    harvestStamp=stamp;
+    get('hs-mode').textContent=r.tared?'NET · Đã trừ bì':'GROSS · Cả bì';
+    get('hs-reading').textContent=harvestKg(r.displayGrams);
+    get('hs-entries').textContent=r.entries+' / '+r.lots;
+    get('hs-sum').textContent=harvestKg(r.total);
+    get('hs-status').textContent=r.lots?r.step+' · '+(r.tared?'Mẻ '+r.index+' · '+r.count+' con':'Bì sọt giả lập 0,90 kg'):r.step;
+    get('hs-next').textContent=r.done?'Đã hoàn tất':r.action;get('hs-next').disabled=r.done;
+    if(get('hs-log').open){
+      const {caught,mean}=valuesAtDay(tourDay()),size=AoLabModels.sot.batchSize;
+      const rows=Array.from({length:r.entries},(_,i)=>{
+        const fish=Math.min(size,caught-i*size),li=document.createElement('li');
+        li.textContent=fish+' con · '+harvestKg(HarvestScale.rounded(fish*mean));return li;
+      });
+      get('hs-rows').replaceChildren(...rows);
+    }
+  }
+  function seekHarvest(ms){
+    if(inspected)overview(false);
+    stopStage();resumeAfterPractice=false;resumeAfterInspect=false;ended=false;elapsed=ms;
+    get('stage-steps').style.setProperty('--step-fill',100*ms/duration()+'%');
+    showHarvest();dirty=true;syncPlay();
+  }
+  if(harvestPanel){
+    get('hs-next').onclick=()=>{const r=harvestReading();if(!r.done)seekHarvest(r.next);};
+    get('hs-reset').onclick=()=>seekHarvest(0);
+    get('hs-log').ontoggle=()=>{if(harvestActive())showHarvest();};
+  }
+  function currentBatch(){
+    const model=window.AoLabModels.sot,{caught,mean}=valuesAtDay(tourDay());
+    return model.batch(batchActive()?Math.min(1,elapsed/model.runMs):1,caught,mean,harvestActive()?harvestReading().index:selectedBatch);
+  }
+  function batchView(b){
+    const tank=body.dataset.pond==='be-xay',q=Math.min(.98,Math.max(.12,state.level/170));
+    const water=(tank?-.48:-.70)+q*(tank?.99:.73),span=tank?3.78:2.78+.87*q;
+    const route=window.AoLabModels.sot.route(b,span,water,tank?3.82:PondSite.openingLength*PondSite.unitsPerMetre/2);
+    const center=route.center.slice();
+    if(batchActive())center[0]-=.22*(1-route.carry);
+    return center;
+  }
+  function focusBatch(){
+    lastBatchCenter=batchView(currentBatch());
+    camera?.focus({point:lastBatchCenter,angle:-.20,pitch:.46,zoom:10.5});
+  }
+  function showBatch(){
+    const b=currentBatch();
+    get('batch-stage').textContent=b.state;
+    batchTime.value=Math.round(b.phase*1000);batchTime.disabled=!b.count;
+    batchTime.setAttribute('aria-valuetext',b.state);
+    batchNumber.max=Math.max(1,b.batches);batchNumber.disabled=!b.count;
+    batchNumber.min=b.count?1:0;
+    if(document.activeElement!==batchNumber||!b.count)batchNumber.value=b.number;
+    get('batch-total').textContent='/ '+b.batches;
+    get('batch-count').textContent=b.loaded+' / '+b.count+' con';
+    get('batch-net').textContent=b.weighed?format(b.grams/1000,3)+' kg':b.count?'—':'0 kg';
+  }
+  if(batchTime)batchTime.oninput=()=>{
+    if(inspected)overview(false);
+    stopStage();resumeAfterPractice=false;resumeAfterInspect=false;
+    elapsed=batchTime.valueAsNumber*window.AoLabModels.sot.runMs/1000;
+    get('stage-steps').style.setProperty('--step-fill',100*elapsed/duration()+'%');showBatch();dirty=true;
+  };
+  if(get('basket-cut'))get('basket-cut').onchange=()=>{dirty=true;};
+  if(batchNumber)batchNumber.onchange=()=>{
+    selectedBatch=Math.min(Number(batchNumber.max),Math.max(1,Math.trunc(batchNumber.valueAsNumber)||1));
+    batchNumber.value=selectedBatch;elapsed=0;showBatch();dirty=true;
+  };
   const seine=window.AoLabModels?.['luoi-keo'],seineDemo=page==='object'&&body.dataset.object==='luoi-keo';
   const seineActive=()=>page==='stage'&&stage===8&&selected===0;
   const seinePanel=get('seine-panel'),seineTime=get('seine-time');
@@ -567,7 +652,7 @@
       if(sample.tray&&!sample.tared){seekWeight(4100);return;}
     }
     if(probeModel){
-      if(pelletDemo)hit=probeModel.partTarget(hit.id,objectPhase);
+      if(pelletDemo||turntableDemo||scoopDemo)hit=probeModel.partTarget(hit.id,objectPhase);
       if(augerDemo&&hit.id==='wire')augerCut.checked=true;
       if(probeModel.capId){
         if(['ph','ec','temperature'].includes(hit.id))setPhase(1);
@@ -767,6 +852,7 @@
     if(get('water-note'))get('water-note').textContent=state.online?'Mẫu giả lập lúc '+formatTime(clock)+'. Sục khí '+(air.on?'đang bật.':'đang tắt.'):'Trạm ngoại tuyến. Chưa nhận được mẫu cho thời điểm đã chọn.';
     feedingEditor();showInlet();showDrain();showSieve();showStaff();showSample();
     const status=get('feeding-status');
+    if(batchActive())showBatch();
     if(status){status.hidden=stage!==7||!feedingMessage;status.textContent=feedingMessage;}
     if(get('schedule'))get('schedule').textContent='Giờ rải: '+state.program.slice(0,state.meals).map(m=>m.time).sort().join(' · ')+'  /  '+fmtkg(dayFeed(state))+' mỗi ngày.';
     if(get('feed-demo'))get('feed-demo').disabled=Boolean(feedRun)||state.days>=150;
@@ -776,7 +862,7 @@
       const labels={3:'Mực nước đặt · '+values.level,4:'Đàn giống · '+format(state.stock)+' con · '+values.initial,5:'Trạm IoT · '+values.installed+' kênh',
         6:state.online?'pH '+values.ph+' · '+values.temp+' · DO '+values.do:'Trạm IoT · Ngoại tuyến',
         7:pelletActive()?'Skretting TIL 300 · 3 viên minh họa':selected<4?'Máy cho ăn · '+state.meals+' bữa/ngày · '+fmtkg(dayFeed(state))+'/ngày':'Ngày '+day+' · Sinh khối '+values.biomass,
-        8:values.caught+' · Sản lượng '+values.yield};
+        8:values.caught+' · Ước tính '+values.yield};
       if(bagActive())labels[4]='Thuần nhiệt · Thời gian mô phỏng';
       if(sampleActive())labels[3]='Mẫu mô phỏng · Nước ao';
       if(stage===5&&steps[selected]?.dataset.id==='muc'){
@@ -813,6 +899,7 @@
         seen.add(m.time);
       }
     }
+    if(harvestActive()&&['stock','harvest','seed','days'].includes(input.id)){elapsed=0;ended=false;harvestStamp='';}
     if(input.id==='days'){
       reviewGrowth=false;
       while(state.ledger.length<state.days)state.ledger.push(dayFeed(state));
@@ -864,7 +951,7 @@
   window.addEventListener('pagehide',()=>{if(feedRun){cancelFeed();feedingMessage='';updateLab();if(get('feed-log'))get('feed-log').textContent='Đã dừng lịch trước khi ghi ngày nuôi.';}stopStage();});
   const course=window.pondCourse;
   const stepDuration=3600;
-  const duration=()=>growthActive()?growthMs+1700:pelletActive()?pelletCycle:augerActive()?window.AoLabModels.vit.runMs:hopperActive()?hopperCycle+1000:seineActive()?seine.runMs+2200:weighActive()?weighModel.runTime(weighTarget)+2600:releaseActive()?warmMs+swimMs+1600:anchorActive()?anchor.runMs+2200:filmActive()?film.runMs+2200:clothActive()?cloth.runMs+2400:bankActive()?banks.runMs+2400:stakingActive()?staking.runMs+2400:surveyActive()?9200:bagActive()?bagRunMs+1100:sampleActive()?14000:staffActive()?staffSeconds*1000+900:sieveActive()?10500:drainActive()?9000:inletActive()?11000:stage===6&&selected===2?14000:stepDuration;
+  const duration=()=>harvestActive()?harvestReading().runMs:batchActive()?(currentBatch().count?window.AoLabModels.sot.runMs+1300:stepDuration):growthActive()?growthMs+1700:pelletActive()?pelletCycle:augerActive()?window.AoLabModels.vit.runMs:hopperActive()?hopperCycle+1000:seineActive()?seine.runMs+2200:weighActive()?weighModel.runTime(weighTarget)+2600:releaseActive()?warmMs+swimMs+1600:anchorActive()?anchor.runMs+2200:filmActive()?film.runMs+2200:clothActive()?cloth.runMs+2400:bankActive()?banks.runMs+2400:stakingActive()?staking.runMs+2400:surveyActive()?9200:bagActive()?bagRunMs+1100:sampleActive()?14000:staffActive()?staffSeconds*1000+900:sieveActive()?10500:drainActive()?9000:inletActive()?11000:stage===6&&selected===2?14000:stepDuration;
   const finishedChapters=new Set();
   let elapsed=0, sceneTime=0, ended=false, resumeAfterPractice=false;
   function syncPlay(){
@@ -889,6 +976,8 @@
     if(pelletPanel){pelletPanel.hidden=!pelletActive();if(pelletActive())showPellets();}
     if(augerInset)augerInset.hidden=!augerActive();
     if(hopperPanel){hopperPanel.hidden=!hopperActive();if(hopperActive())showHopper();}
+    if(harvestPanel){harvestPanel.hidden=!harvestActive();if(harvestActive())showHarvest();}
+    if(batchPanel){batchPanel.hidden=!batchActive();if(batchActive())showBatch();}
     if(seinePanel)seinePanel.hidden=!seineActive();
     if(weighPanel)weighPanel.hidden=!weighActive();
     if(releasePanel)releasePanel.hidden=!releaseActive();
@@ -941,11 +1030,13 @@
     if(stakingActive())updateLayoutPhase(0);
     if(bankActive())showBank(0);
     sieveManual=null;
-    const wasFramed=growthFramed||hopperFramed||seineFramed||weighFramed||clothFramed||sieveFramed||staffFramed||sampleFramed||bagFramed;
-    trackedFish=null;if(followSchool)followSchool.checked=false;
+    const wasFramed=basketFramed||growthFramed||hopperFramed||seineFramed||weighFramed||clothFramed||sieveFramed||staffFramed||sampleFramed||bagFramed;
+    lastBatchCenter=null;basketFramed=false;trackedFish=null;if(followSchool)followSchool.checked=false;
     reviewGrowth=false;growthFramed=false;hopperFramed=false;seineFramed=false;weighFramed=false;clothFramed=false;bagFramed=false;sieveFramed=false;staffFramed=false;sampleFramed=false;staffTrial=null;
     sampleManual=false;sampleDip=0;sampleDown=false;sampleWait=0;sampleMode=0;
-    if(growthActive()){elapsed=0;growthFramed=true;focusGrowth();}
+    if(harvestActive()){elapsed=0;basketFramed=true;focusScale();}
+    else if(batchActive()){elapsed=0;basketFramed=true;focusBatch();}
+    else if(growthActive()){elapsed=0;growthFramed=true;focusGrowth();}
     else if(pelletActive()){elapsed=0;hopperFramed=true;focusPellets();}
     else if(hopperActive()){elapsed=0;hopperFramed=true;camera?.focus(hopperView);}
     else if(anchorActive()){showAnchor(0);clothFramed=true;camera?.focus(clothView);}
@@ -1019,7 +1110,7 @@
     if(selected<steps.length-1){changeStep(selected+1);return;}
     finishedChapters.add(stage);
     if(stage<course.length){goChapter(stage+1);return;}
-    elapsed=stepDuration;ended=true;stopStage();syncDock();
+    elapsed=duration();ended=true;stopStage();syncDock();
     steps.forEach(b=>b.dataset.done='true');
   }
   function foldGuide(folded){
@@ -1151,7 +1242,8 @@
         reading=(m.count?m.count+' con':m.tared?'Đã trừ bì':m.tray?'Khay nước':'Cân trống')+' · '+format(m.display)+' g';
       }
       if(adultDemo)reading=sample===0?'Khép miệng':sample===100?'Mở hết':sample+'%';
-      if(pelletDemo)reading=sample+'°';
+      if(pelletDemo||turntableDemo)reading=sample+'°';
+      if(scoopDemo)reading=format(sample)+' cm';
       if(hopperDemo)reading=format(sample)+' / 7 lít';
       if(seineDemo)reading=format(sample)+'%';
       if(anchorDemo)reading=showAnchor(v);
@@ -1194,7 +1286,7 @@
   get('obj-play')?.addEventListener('click',()=>{
     if(probeModel?.markTarget&&!objectRunning&&inspected?.cm==null)inspect(probeModel.markTarget(phaseInput.valueAsNumber));
     if(socketDemo&&!objectRunning&&inspected?.id!=='socket')inspect(probeModel.partTarget('socket'));
-    if((pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&!objectRunning&&inspected)overview(false);
+    if((scoopDemo||turntableDemo||pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&!objectRunning&&inspected)overview(false);
     if(!objectRunning&&objectPhase>=.99)setPhase(0);
     setObjectPlay(!objectRunning);phaseTime=performance.now()-objectPhase*objectRunMs;dirty=true;
   });
@@ -1202,7 +1294,7 @@
     const value=(phaseInput.valueAsNumber-phaseMin)/(phaseMax-phaseMin);
     if(probeModel?.markTarget&&inspected?.cm==null)inspect(probeModel.markTarget(phaseInput.valueAsNumber));
     if(socketDemo&&inspected?.id!=='socket')inspect(probeModel.partTarget('socket'));
-    if((pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&inspected)overview(false);
+    if((scoopDemo||turntableDemo||pelletDemo||seineDemo||anchorDemo||filmDemo||clothDemo||bankDemo||stakingDemo||stationDemo||explodedDemo||probeModel?.capId)&&inspected)overview(false);
     setObjectPlay(false);setPhase(value);
   });
   if(weighDemo||anchorDemo||filmDemo||clothDemo||bankDemo||temperatureDemo||oxygenDemo||levelDemo||stationDemo||explodedDemo||bagDemo||probeModel?.markTarget)setPhase(initialPhase);
@@ -1259,17 +1351,19 @@
         previewFeed?mealProgress*feedGrams[state.program[0].level-1]:servedGrams;
       hopperTrial=hopperActive()?hopperLoading():{fill:Math.max(0,1-dispensed/(7*demoGramsPerLitre))};
     }
-    return {fishGrams:fish==='tilapia'?valuesAtDay(tourDay()).mean:null,growthView:growthActive(),seineClose:Boolean(trackedFish),pelletTime:pelletActive()?pelletPhase():null,hopperTrial,harvestEquipment:stage!==8||get('seine-gear')?.checked,weigh:weighActive()?currentWeight():null,release:releaseActive()?releaseFraction():0,bankLines:bankActive()&&get('bank-lines').checked,layoutLines:stakingActive()&&get('layout-lines').checked,siteLines:surveyActive()&&get('site-lines').checked,sampleRow:sampleRow(),sampleFilled:sampleFilled(),sampleDip,sieveTime,sieveFlow:sieveActive()?Number(sieveRunning()):inletActive()?inletOpening:0,inletDepth:inletActive()?inletDepth:(stage===3?(selected<2?drainDepth:staffDepth):null),drainOpening,valveOpening:inletActive()?inletOpening:0,feedPhase,feedGrams:feedRun?.portion||feedGrams[state.program[0].level-1],stage,fish,pond,frame:framing,phase:course?Math.min(1,elapsed/(seineActive()?seine.runMs:anchorActive()?anchor.runMs:filmActive()?film.runMs:clothActive()?cloth.runMs:bankActive()?banks.runMs:stakingActive()?staking.runMs:1500)):1,step:overview?3:selected,...camera.view,state:{...state,air:overview||aeration().on,days:exampleGrowth&&stage>=7?tourDay():state.days},bubbleTime:reduced.matches?1.3:performance.now()/1000,focus,label:window.objectNotes?.[focus]?.[2]||step?.dataset.name,inspectId:inspected?.id,inspectPoint:inspected?.point};
+    return {scaleReading:harvestActive()?harvestReading():null,basketCut:get('basket-cut')?.checked,harvestBatch:course&&stage===8&&selected>0?currentBatch():null,fishGrams:fish==='tilapia'?valuesAtDay(tourDay()).mean:null,growthView:growthActive(),seineClose:Boolean(trackedFish),pelletTime:pelletActive()?pelletPhase():null,hopperTrial,harvestEquipment:stage!==8||get('seine-gear')?.checked,weigh:weighActive()?currentWeight():null,release:releaseActive()?releaseFraction():0,bankLines:bankActive()&&get('bank-lines').checked,layoutLines:stakingActive()&&get('layout-lines').checked,siteLines:surveyActive()&&get('site-lines').checked,sampleRow:sampleRow(),sampleFilled:sampleFilled(),sampleDip,sieveTime,sieveFlow:sieveActive()?Number(sieveRunning()):inletActive()?inletOpening:0,inletDepth:inletActive()?inletDepth:(stage===3?(selected<2?drainDepth:staffDepth):null),drainOpening,valveOpening:inletActive()?inletOpening:0,feedPhase,feedGrams:feedRun?.portion||feedGrams[state.program[0].level-1],stage,fish,pond,frame:framing,phase:course?Math.min(1,elapsed/(seineActive()?seine.runMs:anchorActive()?anchor.runMs:filmActive()?film.runMs:clothActive()?cloth.runMs:bankActive()?banks.runMs:stakingActive()?staking.runMs:1500)):1,step:overview?3:selected,...camera.view,state:{...state,air:overview||aeration().on,days:exampleGrowth&&stage>=7?tourDay():state.days},bubbleTime:reduced.matches?1.3:performance.now()/1000,focus,label:window.objectNotes?.[focus]?.[2]||step?.dataset.name,inspectId:inspected?.id,inspectPoint:inspected?.point};
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   if(scene){
     const render=window.PondScene.mount(scene);
     scene.addEventListener('model-redraw',()=>{dirty=true;});
-    camera=window.createPondCamera(scene,render,{freeOrbit:Boolean(probeModel)&&!groundDemo&&!stakingDemo&&!bankDemo&&!clothDemo&&!filmDemo&&!anchorDemo,homeAngle:probeModel?.homeAngle,homePitch:probeModel?.homePitch,get maxZoom(){return probeModel?10:page==='object'?3:course&&(stage===4||body.dataset.fish==='tilapia')?120:10;},select:inspect,locked:()=>Boolean(inspected),invalidate:()=>{dirty=true;}});
+    camera=window.createPondCamera(scene,render,{freeOrbit:Boolean(probeModel)&&!groundDemo&&!stakingDemo&&!bankDemo&&!clothDemo&&!filmDemo&&!anchorDemo,homeAngle:probeModel?.homeAngle,homePitch:probeModel?.homePitch,get maxZoom(){return probeModel?10:page==='object'?3:course&&(stage===4||batchActive()||harvestActive()||body.dataset.fish==='tilapia')?120:10;},select:inspect,locked:()=>Boolean(inspected),invalidate:()=>{dirty=true;}});
     if(clothActive()||filmActive()||anchorActive())camera.focus(clothView);
     if(sieveActive())focusSieve();
     if(staffActive())focusStaff();
     if(sampleActive())focusSample();
+    if(batchActive())focusBatch();
+    if(harvestActive())focusScale();
     if(growthActive())focusGrowth();
     if(pelletActive())focusPellets();
     if(hopperActive())camera.focus(hopperView);
@@ -1404,6 +1498,12 @@
         lastWaterUpdate=now;
       }
       if(objectRunning){setPhase(Math.min(1,(now-phaseTime)/objectRunMs));if(objectPhase>=1)setObjectPlay(false);}
+      if(harvestActive()&&visible)showHarvest();
+      if(batchActive()&&lastBatchCenter){
+        if(playing&&visible)showBatch();
+        const next=batchView(currentBatch()),shift=next.map((v,i)=>v-lastBatchCenter[i]);
+        if(shift.some(d=>Math.abs(d)>.0001)){camera.translate(shift);lastBatchCenter=next;}
+      }
       if(trackedFish&&seineActive()){
         const point=schoolPoint(),delta=point.map((n,i)=>n-trackedFish[i]);
         if(delta.some(n=>Math.abs(n)>1e-6)){camera.translate(delta);trackedFish=point;}

@@ -219,16 +219,7 @@
           for(let i=1;i<12;i++)line([-.14,i*.145,.08],[i%2?-.035:.09,i*.145,.08],'#384f46',1.5);
           path(rect(.80,.47,.25+p*1.17),'rgba(61,168,166,.46)','#3e9f99',1);break;
         case 'ca':fish(.36*sin(t),.45,.03*cos(t),1.18+.34*p,t);break;
-        case 'can-thu':{
-          const large=id==='can-thu';box(0,0,0,1.65,.2,1.15,'#52756f');box(0,.20,0,1.48,.10,.99,'#c4d0c5');
-          rod([0,.18,-.54],[0,1.01,-.54],.08,'#81968c');
-          box(0,.97,-.54,.82,.36,.13,'#485f58');box(0,1.04,-.46,.61,.18,.02,'#a6d5ba');
-          if(p>.25)fish(.03,.29,0,large?1:.77,t*.18);break;}
-        case 'sot':
-          solid(rect(.61,.4,.07),rect(.78,.50,.72),'#be8a52','#916f4a');
-          for(let i=0;i<8;i++)line([-.55+i*.16,.12,.41],[-.70+i*.20,.64,.50],'#deb27a',1.5);
-          rod([-.67,.75,0],[-.49,.98,0],.07,'#d2ab78');rod([-.49,.98,0],[.45,.98,0],.07,'#d2ab78');rod([.45,.98,0],[.67,.75,0],.07,'#d2ab78');
-          if(p>.35)fish(.04,.62,0,.64,t*.25);break;
+
       }
     };
     function tree(x,z,m,col){
@@ -311,6 +302,7 @@
       const lip=tank&&done(2,1)?lerp(.065,.58,reveal(2,1)):.065;
       const opening=site.opening(opts.pond);
       const outer=rect(4.02,2.50,lip), inner=rect(opening.length*site.unitsPerMetre/2,opening.width*site.unitsPerMetre/2,tank?lip:site.datum), bed=rect(tank?3.8:site.bedLength*site.unitsPerMetre/2,tank?2.28:site.bedWidth*site.unitsPerMetre/2,lerp(.04,site.datum-site.depth*site.unitsPerMetre,reveal(2,0)));
+      let paintHarvestBatch=null;
       const structures=[];
       const add=(x,z,fn)=>structures.push({p:[x,0,z],fn});
       function scenery(x,z,r,height,paint){
@@ -418,13 +410,92 @@
             const frame=seine.layout(phase,geometry),idx=Math.floor(population/2);
             return seine.world(frame.fish(idx,population,time),false);
           };
-          const count=Math.ceil(population*(1-(k>=1?v.harvest/100*reveal(8,1):0)));
-          const school=Array.from({length:count},(_,i)=>haul.fish(i,population,t));
+          const batch=opts.harvestBatch,crate=window.AoLabModels.sot;
+          const layout=batch?crate.route(batch,span,water,opening.length*metre/2):null;
+          const reading=opts.scaleReading;
+          const remaining=batch?v.stock-batch.previous-(reading?.hasFish?batch.count:0):v.stock;
+          const visible=Math.ceil(population*remaining/v.stock);
+          const count=batch?Math.min(v.stock,reading?.hasFish?visible+batch.count:Math.max(batch.count,visible)):population;
+          const school=Array.from({length:count},(_,i)=>haul.fish(i,population,batch?1.3+4*batch.phase:t));
+          const chosen=batch&&(!reading||reading.hasFish)?Array.from({length:Math.min(batch.count,count)},(_,j)=>(Math.floor(count/2)+j)%count):[];
+          function specimen(center,yaw,i){
+            if(adult)paintTilapia(center,fishLength,yaw,0,4*t+i);
+            else fish(...center,.048,t+i,yaw);
+          }
           const paintFish=()=>school.forEach((p,i)=>{
-            const [x,y,z]=seine.world(p,false);
-            const yaw=.33*sin(i+t*.30);
-            selectable('ca',[x,y,z],adult?32:8,()=>adult?paintTilapia([x,y,z],fishLength,yaw,0,4*t+i):fish(x,y,z,.12+.009*(i%3),t+i,yaw));
+            if(chosen.includes(i))return;
+            const loc=seine.world(p,false);
+            selectable('ca',loc,adult?32:8,()=>adult?paintTilapia(loc,fishLength,.33*sin(i+t*.30),0,4*t+i):fish(...loc,.12+.009*(i%3),t+i,.33*sin(i+t*.30)));
           });
+          if(batch){
+            paintHarvestBatch=()=>{
+              const {basket,pan,start}=layout,mm=crate.installedScale;
+              if(reading){
+                const away=reading.hasFish?1-reading.transfer:reading.emptyTravel;
+                basket[0]-=.22*away;basket[1]+=.11*away;
+              }
+              const basketCenter=project([basket[0],basket[1]+crate.datum*mm,basket[2]]);
+              const panBase=[pan[0],.08,pan[2]];
+              selectable('can-thu',pan,18,()=>at(panBase,1,()=>drawProbe('can-thu',0)));
+              // Project the changing digits onto the sloping LCD before painting the basket.
+              if(reading||batch.weighed){
+                const lcd=(x,z)=>project([pan[0]+x*mm,panBase[1]+(HarvestScale.faceY(z)+1)*mm,pan[2]+z*mm]);
+                const a=lcd(-91,420),b=lcd(91,420),d=lcd(-91,459);
+                const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1];
+                if(ux*vy-uy*vx>0){
+                  const grams=reading?reading.displayGrams:HarvestScale.rounded(HarvestScale.tare+batch.grams);
+                  c.save();c.transform(ux/180,uy/180,vx/40,vy/40,a[0],a[1]);
+                  c.fillStyle='#c9dcca';c.fillRect(0,0,180,40);c.fillStyle='#213d31';c.font='bold 28px monospace';
+                  c.textAlign='right';c.fillText((grams/1000).toFixed(2),150,31);c.font='14px sans-serif';c.fillText('kg',177,29);c.restore();
+                }
+              }
+              // Carry each fish from its own world position in the closed seine.
+              const landed=[],outside=[];
+              const scoop=!reading&&batch.count?window.AoLabModels.vot:null;
+              const active=Math.min(batch.loaded,batch.count-1);
+              let stroke,carried;
+              for(let j=0;j<chosen.length;j++){
+                const i=chosen[j],src=seine.world(school[i],false);
+                const height=Math.max(.012,fishLength*.33);
+                const slot=[0,.008+height*(j+.53),(j%2-.5)*.018];
+                const q=clamp(batch.loading-j,0,1);
+                if(scoop&&j===active)stroke=scoop.stroke(q,src,start,slot);
+                if(q>=1){landed.push([basket.map((v,k)=>v+slot[k]),i]);continue;}
+                if(q<=0){outside.push([src,i]);continue;}
+                if(stroke.inBag)carried=()=>specimen(stroke.fish,.09,i);
+                else (stroke.inBasket?landed:outside).push([stroke.fish,i]);
+              }
+              if(!reading||reading.lots)crate.fieldLayer(c,basketCenter,scale,angle,pitch,false);
+              for(const [pos,i] of landed)specimen(pos,.12*(i%3-1),i);
+              c.save();
+              if(opts.basketCut&&batch.loaded>0)c.globalAlpha=.23;
+              if(!reading||reading.lots)crate.fieldLayer(c,basketCenter,scale,angle,pitch,true);
+              c.restore();
+              if(water>basket[1]&&water<basket[1]+443*mm){
+                const radius=mm*(153+.113*(water-basket[1])/mm);
+                path(ring(basket[0],water+.001,basket[2],radius+.003,44),null,'rgba(224,249,232,.75)',1.2);
+              }
+              if(stroke&&batch.phase<.72){
+                selectable('vot',stroke.center,15,()=>{
+                  scoop.field(c,project,scale,stroke,angle,pitch,carried);
+                  const rim=Array.from({length:32},(_,i)=>project(stroke.point([188*cos(TAU*i/32),0,188*sin(TAU*i/32)])));
+                  trace(rim,true,4);
+                  trace([project(stroke.point([190,0,0])),project(stroke.point([930,0,0],true))],false,9);
+                });
+              }
+              for(const [pos,i] of outside)specimen(pos,.09,i);
+              if(batch.count&&batch.phase>.62&&batch.phase<.73){
+                for(let i=0;i<9;i++){
+                  const f=((batch.phase-.62)*28+i*.37)%1,a=i*2.4;
+                  const pos=[basket[0]+cos(a)*.062,basket[1]-.09*f,basket[2]+sin(a)*.058];
+                  line(pos,[pos[0],pos[1]-.008,pos[2]],'rgba(110,191,194,.85)',1.5);
+                }
+              }
+              // Keep the inspection pivot at the basket as it moves.
+              const pt=[basket[0],basket[1]+.095,basket[2]];
+              if(!reading||reading.lots)selectable('sot',pt,23,()=>trace(ring(pt[0],pt[1],pt[2],.089,20).map(project),true,3));
+            };
+          }
           const paintNet=()=>selectable('luoi-keo',target,2.8,()=>drawProbe('luoi-keo',sweep,false,haul));
           if(sin(angle)<0){paintFish();paintNet();}else{paintNet();paintFish();}
           if(k===0&&seineMap&&!seineMap.closest('section').hidden)seine.drawMap(seineMap,geometry,haul,school);
@@ -531,6 +602,7 @@
       const features=[['xa',3,0,4.05,.08,.78],screenUnit,inletUnit,[...staffUnit,tank?.99/.73:1],sampleUnit,[...bagUnit.slice(0,5),bagScale],scaleUnit,...sensors,station,aerator,feeder,['sot',8,1,3.86,2.44,.75],['can-thu',8,2,4.62,1.66,.71]];
       if(earth&&done(2,2))add(3.7,1.65,()=>selectable('cong-bo',[3.72,.24,1.65],5,()=>at([3.72,.02,1.65],.5,()=>model('cong-bo',1,t))));
       for(const [id,st,sub,x,z,m] of features){
+        if(opts.harvestBatch&&(id==='sot'||id==='can-thu'))continue;
         if(opts.pelletTime!=null||opts.growthView&&opts.zoom>8)continue;
         if(s===8&&st<8&&!opts.harvestEquipment)continue;
         if((!done(st,sub)&&!(id==='ong'&&showScreenInterior))||(id==='tui'&&(s!==4||(k===2&&!actualBag)))||(id==='may-do'&&s>3)||(id==='can-mau'&&s>4))continue;
@@ -754,6 +826,7 @@
         });
       }
       structures.sort((a,b)=>depth(a.p)-depth(b.p)).forEach(o=>o.fn());
+      paintHarvestBatch?.();
       if(opts.pelletTime!=null){
         const meal=window.AoLabModels.vit.feedingTrial(opts.pelletTime);
         // Scale up the cutaway and pellets together for this observational view.
@@ -788,7 +861,7 @@
       if(s===1&&k===0&&measureFrame){
         probeLayers.get('dat').dimensions(v=>project(window.AoLabModels.dat.world(v,false)),angle,measureFrame,w,h,0);
       }
-      if(opts.focus && !opts.hideLabel && (!opts.growthView||opts.inspectPoint) && (!['bo','coc','lot','bat','neo'].includes(opts.focus)||opts.inspectPoint)) {
+      if(opts.focus && !opts.hideLabel && (!(opts.growthView||opts.harvestBatch)||opts.inspectPoint) && (!['bo','coc','lot','bat','neo'].includes(opts.focus)||opts.inspectPoint)) {
         const locations={'nen-be':[0,0,0],'thanh-be':[1.6,lip,2.42],'kin-nuoc':[0,-.42,1.2],'day-dam':[.15,-.64,.56],'cong-bo':[3.78,.24,1.65],dat:[0,.08,0],coc:[3.9,.45,2.42],bo:[.4,-.46,.90],lot:[.4,-.39,.95],bat:[.4,-.38,1.12],neo:[1.87,.08,2.42],ca:[.25,water+.14,.2],'luoi-keo':[-.15,.13,.1]};
         const feature=features.find(f=>f[0]===opts.focus);
         const hit=hits.find(item=>item.id===opts.focus);

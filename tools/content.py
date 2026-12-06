@@ -27,8 +27,9 @@ objects = [
 ("vit", "Vít tải định lượng", "Bộ vít và vòi Fish Mate P7000 (M348101S) chuyển cám viên khô từ phễu đến miệng rải.", "Đầu dẫn động, vít dây xoắn, vành lắp, thân vòi và miệng vát.", "Quan sát viên cám rơi vào khe vít, tiến dọc vòi rồi rơi xuống.", "Khối lượng mỗi lần chạy cần được cân để hiệu chỉnh trong vận hành thực tế."),
 ("cam", "Cám viên", "Skretting TIL 300 · cám nổi ép đùn Ø 3 mm cho cá rô phi.", "Thân viên, mặt cắt và mép viên.", "Theo viên cám qua vít, rơi xuống ao và nổi đến khi cá đớp.", "Mẫu 3 mm dành cho rô phi khoảng 40–100 g/con theo bảng của hãng."),
 ("luoi-keo", "Lưới kéo thu hoạch", "Lưới kéo Koi Company 15 × 2 m gom đàn cá về đầu ao để chuyển sang sọt.", "Áo lưới đen mắt 7 mm, giềng phao, giềng đáy có xích và hai biên kéo.", "Kéo hai đầu để thu hẹp vùng nước chứa đàn cá.", "Quan sát khoảng cách giữa đàn cá và mép lưới khi lưới di chuyển."),
-("sot", "Sọt thu hoạch", "Chứa cá theo mẻ để đưa đến điểm cân.", "Thân sọt thoát nước, vành cứng và hai tay cầm.", "Chuyển cá đã gom vào sọt rồi đưa mẻ tới cân.", "Tách khối lượng sọt khỏi khối lượng cá khi ghi sản lượng."),
-("can-thu", "Cân thu hoạch", "Ghi khối lượng thực thu của mẻ cá.", "Bàn cân, thân cân và màn hình hiển thị.", "Đặt mẻ cá lên cân đã trừ bì và đối chiếu với sinh khối của vụ.", "Trang thu hoạch dùng tỷ lệ thu để tính số cá thu và số cá còn trong ao.")
+("vot", "Vợt vớt cá thu hoạch", "Vợt tròn OASE 36299 chuyển từng con cá từ lưới kéo sang sọt thu hoạch.", "Vành tròn, túi lưới, cổ nối, cán nhôm ống lồng, vòng khóa và tay nắm.", "Luồn vợt dưới cá, nhấc khỏi nước rồi nghiêng vành trên sọt.", "Quan sát cá nằm trong túi và trượt qua vành vào sọt Duy Tân 1398."),
+("sot", "Sọt thu hoạch cá", "Sọt quai lớn Duy Tân No.1398 chứa từng mẻ cá và thoát nước trước khi cân.", "Thân sọt thoát nước, vành cứng và hai tay cầm.", "Chuyển cá đã gom vào sọt rồi đưa mẻ tới cân.", "Tách khối lượng sọt khỏi khối lượng cá khi ghi sản lượng."),
+("can-thu", "Cân thu hoạch", "Ghi khối lượng thực thu của mẻ cá.", "Bàn cân, thân cân và màn hình hiển thị.", "Đặt mẻ cá lên cân đã trừ bì và đối chiếu với sinh khối của vụ.", "Cộng các số đọc khối lượng tịnh của từng mẻ, kể cả mẻ cuối ít cá.")
 ]
 
 # Tên, slug, nhóm, mục tiêu, đầu vào, đầu ra, danh sách (đối tượng, thao tác, thay đổi).
@@ -69,6 +70,6 @@ stages = [
 ("ca","Ước tính tăng trưởng","Theo dõi khối lượng trung bình và sinh khối tính từ cám tích lũy.")]),
 ("Thu hoạch và cân cá","thu-hoach","Thu hoạch","Gom đàn, cân sản lượng và đối chiếu với sổ vụ nuôi.","Đàn cá cuối kỳ và lịch sử thức ăn của vụ.","Số cá thu, sản lượng và số cá còn lại trong ao.",[
 ("luoi-keo","Gom đàn bằng lưới","Dàn lưới ngang ao và hạ giềng đáy. Kéo hai cánh dọc hai bờ để dồn đàn về đầu ao trước khi chuyển sang sọt."),
-("sot","Chia mẻ thu","Chọn tỷ lệ thu. Mô hình chia đàn thành phần đã thu và phần còn nuôi."),
-("can-thu","Cân và tổng kết","Đối chiếu số con, khối lượng trung bình và sản lượng ghi nhận cho vụ.")])
+("sot","Chia mẻ thu","Theo vợt chuyển từng con từ lưới vào sọt, nhấc sọt cho ráo rồi đưa đến bàn cân. Chọn số mẻ để xem cả mẻ cuối."),
+("can-thu","Cân và tổng kết","Đặt sọt rỗng lên cân, nhấn Tare rồi cân lần lượt từng mẻ. Ghi số đọc NET vào phiếu để cộng tổng sản lượng.")])
 ]

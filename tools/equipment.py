@@ -574,3 +574,62 @@ equipment['ro-phi-truong-thanh'] = {
         ('anal','Vây hậu môn','Vây đơn nằm dưới nửa sau thân và kết thúc trước cuống đuôi.'),
         ('tail','Cuống và vây đuôi','Cuống đuôi hẹp nối với vây đuôi rộng. Các sọc sẫm cắt ngang những tia vây xòe ra từ gốc.')]
 }
+
+equipment['sot'] = {
+    'manufacturer':'Duy Tân','model':'Sọt quai lớn','sku':'No.1398',
+    'purpose':'Sọt PP miệng tròn, thân có lỗ thoát nước và hai quai để nhấc một mẻ cá từ mép ao lên cân.',
+    'overview_label':'Toàn bộ sọt','overview':'Nhìn từ trên để thấy lòng sọt thuôn về đáy. Xoay ngang để nhìn xuyên qua các hàng lỗ và so vị trí hai quai.',
+    'demo_label':'Góc xoay sọt','demo_min':0,'demo_max':360,'demo_value':0,'reading':'0°',
+    'parts':[('base','Đáy và chân đế','Vòng chân ở đáy là phần tiếp xúc với bàn cân. Khi cân, toàn bộ sọt phải nằm trên mặt bàn.'),
+             ('wall','Thành đục lỗ','Thành PP thuôn về đáy. Các lỗ mở xuyên qua thành cho nước chảy ra khi nhấc sọt.'),
+             ('rim','Vành miệng','Vành dày chạy quanh miệng tròn. Đường kính ngoài theo quy cách sản phẩm là 42,2 cm.'),
+             ('pin','Chốt quai','Mỗi đầu quai được giữ ở cạnh vành. Xoay ngang để thấy chốt ngoài và vị trí tiếp giáp.'),
+             ('handles','Hai quai xách','Hai quai cong nằm đối diện nhau. Khi nhấc sọt, hai quai hướng vào giữa phía trên miệng.')],
+    'specs':[('Mã sản phẩm','Duy Tân No.1398 · sọt quai lớn'),('Quy cách hãng','Ø 42,2 × 44,3 cm'),('Vật liệu','Nhựa PP'),('Tỷ lệ mô hình','Đường kính ngoài 422 mm. Theo tỷ lệ ảnh, đặt chiều cao 443 mm từ đáy tới vành. Chiều nhô của quai, chốt, lỗ và độ thuôn được ước theo ảnh.'),('Mẻ minh họa','Tối đa 3 con mỗi mẻ để nhìn rõ đường đi. Đây là quy ước mô phỏng. Cân hiển thị khối lượng cá sau khi trừ bì sọt.')],
+    'documentation':'https://duytan.com/Data/Sites/1/media/catalogue/e-cata-2025/ecatalogue_catalogue-gd-duy-tan_15_01_2024.pdf#page=89',
+    'drawing':'https://nhuaduytankita.com/sot-quai-lon-duy-tan','drawing_label':'Ảnh thân và quai sọt',
+    'buying_note':'Chọn sọt quai lớn No.1398, Ø 42,2 × 44,3 cm. Mẫu này có nhiều màu.',
+    'shops':[('Nhựa 66A','Việt Nam · SKU 1398','https://nhua66a.com/product/sot-quai-lon-duy-tan/'),
+             ('Nhựa Kiên Tân','Việt Nam · No.1398','https://nhuaduytankita.com/sot-quai-lon-duy-tan'),
+             ('HĐ Việt Nam','Hà Nội · sọt miệng tròn quai lớn Ø 42,2 × 44,3 cm','https://nhuaduytanhanoi.com/pr/sot-nhua/sot-quai-lon/')]
+}
+
+equipment['can-thu'] = {
+    'manufacturer':'OHAUS','model':'Defender 3000 Washdown','sku':'i-D33XW150C1X5-EU · 30685081',
+    'purpose':'Cân khối lượng cá đã để ráo trong sọt Duy Tân 1398. Đầu hiển thị gắn thấp phía trước để đọc khi sọt chiếm giữa mặt bàn.',
+    'overview_label':'Toàn bộ cân','overview':'Kéo để xoay cân. Nhìn từ dưới để thấy khung truyền lực, hoặc chọn phím Tare để xem gần đầu hiển thị.',
+    'demo_label':'Góc xoay cân','demo_min':0,'demo_max':360,'demo_value':0,'reading':'0°',
+    'parts':[('deck','Mặt bàn inox','Bàn inox 304 dài 650 mm và rộng 500 mm. Đặt sọt Ø422 mm ở giữa thì còn 39 mm mỗi bên theo chiều hẹp.'),
+             ('frame','Khung và cảm biến lực','Khung dưới bàn truyền tải xuống cảm biến lực inox IP67. Xoay xuống dưới để thấy cảm biến và đường cáp dẫn về đầu cân.'),
+             ('feet','Chân chỉnh thăng bằng','Bốn chân đỡ ở các góc. Mặt bàn cần đứng vững trước khi đặt sọt rỗng để lấy bì.'),
+             ('handle','Giá đỡ và tay xách','Giá inox nối khung cân với đầu hiển thị phía trước. Tay xách vòng qua mặt ngoài của đầu cân.'),
+             ('lcd','Đầu hiển thị i-DT33XW','Màn hình LCD trên đầu cân IP66 hiển thị khối lượng theo bước 0,02 kg. Trong bài thực hành, GROSS là khối lượng cả sọt, NET là khối lượng đã trừ bì.'),
+             ('tare','Phím Tare','Đặt sọt rỗng đã ráo nước và nhấn Tare. Khi số đọc về 0,00 kg, nhấc sọt ra lấy cá rồi đặt lại để cân mẻ.')],
+    'specs':[('Mẫu cân','i-D33XW150C1X5-EU · mã hàng 30685081'),('Tải tối đa / bước hiển thị','150 kg / 20 g'),('Mặt bàn','650 × 500 mm · cao 150 mm so với nền'),('Kiểu lắp','Đầu cân gắn phía trước · dài toàn bộ 941 mm'),('Môi trường ẩm','Mặt bàn và khung inox 304 · đầu hiển thị IP66 · cảm biến lực IP67'),('Tỷ lệ dựng','Kích thước bao theo bản vẽ OHAUS. Gân khung, liên kết và đường cáp được minh họa.'),('Bì mô phỏng','0,90 kg là số đo sọt rỗng giả lập. Khi dùng cân thật, lấy bì của chính chiếc sọt đang dùng.')],
+    'documentation':'https://www.oakleyweigh.co.uk/uploads/Defender_3000_Scales_Washdown_ENGLISH.pdf#page=3',
+    'drawing':'https://www.oakleyweigh.co.uk/uploads/Defender_3000_Scales_Washdown_ENGLISH.pdf#page=4','drawing_label':'Bản vẽ kích thước OHAUS',
+    'buying_note':'Đối chiếu mã hàng 30685081, bản EU gắn đầu cân phía trước, 150 kg × 20 g.',
+    'shops':[('Bonaros','Hy Lạp · i-D33XW150C1X5-EU','https://bonaros.gr/en/eshop/weighing/industrial-weighing-systems/bench-floor-scales/bench-floor-scales-2/defender-3000-stainless-steel-bench-floor-scales/bench-floor-scale-i-d33xw150c1x5-eu/'),
+             ('Häberle','Đức · 30685081','https://www.haeberle-lab.de/es/tischwaage-i-d33xw150c1x5-eu-defender-3000/4702475'),
+             ('Elmatech','Ba Lan · 30685081','https://sklep.elmatech.pl/p/759/54787/ohaus-defender-3000-nierdzewna-z-uchwytem-150kg-i-d33xw150c1x5-30685081-wagi-platformowe-wagi.html')]
+}
+
+equipment['vot'] = {
+    'manufacturer':'OASE','model':'Fish Net Large','sku':'36299',
+    'purpose':'Vợt tròn dùng để chuyển từng con cá từ vùng lưới kéo đã gom đàn vào sọt Duy Tân 1398.',
+    'overview_label':'Toàn bộ vợt','overview':'Kéo để xoay vợt. Chọn túi lưới để nhìn xuyên qua các mắt đan, hoặc kéo thanh bên dưới để xem hành trình của cán.',
+    'demo_label':'Chiều dài cán','demo_min':74,'demo_max':140,'demo_value':100,'reading':'100 cm',
+    'parts':[('rim','Vành vợt','Vành tròn đường kính ngoài 38 cm giữ miệng túi mở. Khi chuyển cá, đưa vành lên trên miệng sọt Ø42,2 cm rồi nghiêng vợt.'),
+             ('bag','Túi lưới','Túi sâu 26 cm, thuôn dần về đáy. Các mắt đan cho nước thoát khi nhấc cá và cho phép nhìn thấy cá bên trong.'),
+             ('socket','Cổ nối đầu vợt','Cổ nối giữ hai đầu vành trên trục cán. Đây là điểm truyền lực giữa đầu vợt và ống nhôm.'),
+             ('shaft','Cán nhôm ống lồng','Hai đoạn ống nhôm lồng vào nhau để thay đổi tầm với. Trong cảnh chia mẻ, cán được đặt ở chiều dài 100 cm.'),
+             ('lock','Vòng khóa cán','Vòng khóa ở chỗ hai ống lồng gặp nhau, giữ chiều dài đã chọn khi đưa vợt xuống nước.'),
+             ('grip','Tay nắm cuối cán','Phần cầm ở cuối cán giúp điều khiển hướng miệng vợt khi luồn dưới cá và lật đầu vợt trên sọt.')],
+    'specs':[('Mẫu','OASE Fish Net Large · 36299'),('Đầu vợt','Ø380 mm × sâu 260 mm'),('Cán / chiều dài toàn bộ','Cán 74–140 cm · cả vợt 112–178 cm'),('Vật liệu cán','Nhôm anod hóa'),('Quy cách dựng','Theo bảng thông số OASE cho mã 36299: mắt lưới danh nghĩa 9 mm. Hình túi dựa trên ảnh sản phẩm. Đường kính sợi, chi tiết khóa và tay nắm được ước theo hình.'),('Dùng với sọt 1398','Sọt có đường kính ngoài 42,2 cm. Vợt nhả từng con từ phía trên vành sọt.')],
+    'documentation':'https://www.oase-livingwater.com/fileadmin/pageflip/32575_PK_2014_EN_gesamt.pdf/files/assets/common/downloads/OASE%20.pdf#page=166',
+    'drawing':'https://c889979.ssl.cf3.rackcdn.com/watergarden/uploads/prod_img/2_10340_e.jpg','drawing_label':'Ảnh vợt OASE tại ao',
+    'buying_note':'Chọn Fish Net Large, mã 36299, đầu tròn Ø38 cm và cán ống lồng.',
+    'shops':[('Pond Planet','Anh · mã 36299','https://www.pond-planet.co.uk/products/oase-large-telescopic-fish-net'),
+             ('PASES Aqua','Úc · mã 36299','https://www.pasesaqua.com.au/shop/fish-nets/oase-fish-net-large-36299/'),
+             ('Japan Koi Shop','Đức · Artikel-Nr. 36299','https://www.japankoi-shop.de/sale/teichtechnik/292/oase-fischkescher-gross-rund-38-cm')]
+}

@@ -47,7 +47,7 @@ def make_track(fish_id, pond_id):
     used_ids={step[0] for stage in s for step in stage[6]}
     items=[]
     for oid,name,role,parts,action,tip in common_objects+extra_objects:
-        if oid not in used_ids and oid not in ("phieu","vit","cam"):continue
+        if oid not in used_ids and oid not in ("phieu","vit","cam","vot"):continue
         if oid=='ca':name=fish['name'];parts=fish['anatomy']
         if oid=='ca' and fish_id=='ro-phi':
             name='Cá rô phi trưởng thành'
@@ -65,5 +65,5 @@ groups = {
  'Cá và lấy mẫu':'tui ca-giong ca can-mau',
  'Thiết bị IoT':'ph nhiet oxy muc tram suc',
  'Cho ăn':'may-cho-an phieu vit cam',
- 'Thu hoạch':'luoi-keo sot can-thu'
+ 'Thu hoạch':'luoi-keo vot sot can-thu'
 }

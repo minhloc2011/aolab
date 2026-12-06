@@ -109,14 +109,19 @@ window.objectNotes = {
     "Quan sát khoảng cách giữa đàn cá và mép lưới khi lưới di chuyển.",
     "Lưới kéo thu hoạch"
   ],
+  "vot": [
+    "Vợt tròn OASE 36299 chuyển từng con cá từ lưới kéo sang sọt thu hoạch.",
+    "Quan sát cá nằm trong túi và trượt qua vành vào sọt Duy Tân 1398.",
+    "Vợt vớt cá thu hoạch"
+  ],
   "sot": [
-    "Chứa cá theo mẻ để đưa đến điểm cân.",
+    "Sọt quai lớn Duy Tân No.1398 chứa từng mẻ cá và thoát nước trước khi cân.",
     "Tách khối lượng sọt khỏi khối lượng cá khi ghi sản lượng.",
-    "Sọt thu hoạch"
+    "Sọt thu hoạch cá"
   ],
   "can-thu": [
     "Ghi khối lượng thực thu của mẻ cá.",
-    "Trang thu hoạch dùng tỷ lệ thu để tính số cá thu và số cá còn trong ao.",
+    "Cộng các số đọc khối lượng tịnh của từng mẻ, kể cả mẻ cuối ít cá.",
     "Cân thu hoạch"
   ],
   "ca-giong": [
